@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0277bd">
+  <title>Culiacancitoblox</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      overflow-x: hidden; padding: 20px 12px 90px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      letter-spacing: .5px; color: white;
+      background: linear-gradient(180deg, #b3e5fc, #29b6f6, #0277bd);
+      background-size: 100% 300%; animation: cielo 10s ease-in-out infinite alternate;
+    }
+    @keyframes cielo { from { background-position: 0 0; } to { background-position: 0 100%; } }
+
+    .gotas { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .gota {
+      position: absolute; top: -40px; width: 22px; height: 22px;
+      background: rgba(255,255,255,.55); border-radius: 0 50% 50% 50%;
+      transform: rotate(45deg); animation: caer 7s linear infinite;
+    }
+    .gota:nth-child(1) { left: 6%; animation-duration: 6s; }
+    .gota:nth-child(2) { left: 18%; animation-duration: 8s; animation-delay: 2s; width: 14px; height: 14px; }
+    .gota:nth-child(3) { left: 32%; animation-duration: 7s; animation-delay: 4s; width: 30px; height: 30px; }
+    .gota:nth-child(4) { left: 47%; animation-duration: 9s; animation-delay: 1s; width: 16px; height: 16px; }
+    .gota:nth-child(5) { left: 61%; animation-duration: 6.5s; animation-delay: 3s; }
+    .gota:nth-child(6) { left: 74%; animation-duration: 8.5s; animation-delay: .5s; width: 26px; height: 26px; }
+    .gota:nth-child(7) { left: 86%; animation-duration: 7.5s; animation-delay: 2.5s; width: 14px; height: 14px; }
+    .gota:nth-child(8) { left: 94%; animation-duration: 6s; animation-delay: 5s; }
+    @keyframes caer { from { transform: translateY(-50px) rotate(45deg); } to { transform: translateY(110vh) rotate(45deg); } }
+
+    .ola {
+      position: fixed; left: 0; bottom: 0; width: calc(100% + 100px);
+      background-repeat: repeat-x; background-size: 50px 100%;
+      pointer-events: none; z-index: 1;
+    }
+    .ola1 { height: 70px; background-image: radial-gradient(circle at 25px 0, transparent 24px, #0288d1 25px); animation: olas 4s linear infinite; }
+    .ola2 { height: 50px; background-image: radial-gradient(circle at 25px 0, transparent 24px, #01579b 25px); background-position: 25px 0; animation: olas 3s linear infinite reverse; }
+    @keyframes olas { from { transform: translateX(0); } to { transform: translateX(-50px); } }
+
+    .pantalla { display: none; position: relative; z-index: 2; width: 100%; }
+    .pantalla.activa { display: block; animation: aparecer .5s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes aparecer { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    .panel {
+      width: 90vw; max-width: 460px; margin: 0 auto; padding: 30px 24px;
+      text-align: center; background: rgba(11,60,93,.93);
+      border: 5px solid #5ddc3b; border-radius: 22px;
+      box-shadow: 0 0 25px rgba(93,220,59,.6), 0 15px 40px rgba(0,0,0,.35);
+      animation: flotar 4s ease-in-out infinite;
+    }
+    @keyframes flotar { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    h1, h2, .boton, .personaje { font-family: "Trebuchet MS", Arial, sans-serif; font-weight: 900; }
+    h1 { margin: 0 0 6px; font-size: clamp(2rem, 8vw, 2.4rem); text-shadow: 0 3px 0 #0277bd, 0 0 18px rgba(129,212,250,.9); animation: latido 2.5s ease-in-out infinite; }
+    @keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    h2 { margin: 0 0 16px; font-size: 2rem; text-shadow: 0 2px 0 #0277bd; }
+    p { line-height: 1.5; }
+    .subtitulo { margin: 0 0 24px; color: #b3e5fc; }
+    #comoJugar p { margin: 8px 0; padding: 8px 12px; text-align: left; background: rgba(255,255,255,.1); border-radius: 10px; }
+    .boton {
+      position: relative; overflow: hidden; display: block; width: 100%;
+      margin: 12px 0; padding: 12px; font-size: 1.1rem; color: white;
+      background: #4cc424; border: 3px solid #2e8b14; border-radius: 14px;
+      cursor: pointer; box-shadow: 0 6px 0 #2e8b14, 0 10px 15px rgba(0,0,0,.35);
+      transition: transform .15s, box-shadow .15s, filter .15s;
+      touch-action: manipulation;
+    }
+    .boton:hover { transform: translateY(-3px) scale(1.02); filter: brightness(1.12); }
+    .boton:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e8b14, 0 4px 8px rgba(0,0,0,.35); }
+    .boton:focus-visible, button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+    .personaje { margin-top: 24px; font-size: 1.1rem; color: #b3e5fc; animation: rebote 1.5s ease-in-out infinite; }
+    @keyframes rebote { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    /* Juego */
+    #pantallaJuego { max-width: 900px; margin: 0 auto; }
+    #juego { position: relative; z-index: 2; width: 100%; text-align: center; }
+    .hud {
+      display: flex; flex-wrap: wrap; justify-content: space-around; gap: 6px 14px;
+      padding: 10px 14px; margin: 0 auto 10px; max-width: 820px;
+      background: rgba(11,60,93,.93); border: 4px solid #5ddc3b;
+      border-radius: 16px; font-size: 1.02rem;
+    }
+    .hud b { color: #ffe066; }
+    #contenedor-escenario { width: 100%; max-width: 820px; margin: 0 auto; overflow: hidden; }
+    #escenario {
+      position: relative; flex-shrink: 0; width: 800px; height: 420px;
+      margin: 0; overflow: hidden; transform-origin: top left;
+      background: rgba(11,60,93,.85); border: 4px solid #5ddc3b;
+      border-radius: 18px; box-shadow: 0 0 25px rgba(93,220,59,.5);
+    }
+    #calle {
+      position: absolute; left: 0; top: 140px; width: 100%; height: 140px;
+      background: #37474f; border-top: 4px dashed #cfd8dc;
+      border-bottom: 4px dashed #cfd8dc; color: rgba(255,255,255,.25);
+      font-size: 1.4rem; text-align: center; line-height: 140px;
+    }
+    .casa {
+      position: absolute; width: 120px; height: 105px; padding-top: 8px;
+      background: #0b3c5d; border: 3px solid #ef5350; border-radius: 12px;
+      font-size: .95rem; transition: border-color .3s, box-shadow .2s;
+    }
+    .casa .icono { display: block; font-size: 1.8rem; }
+    .casa.reparada { border-color: #5ddc3b; }
+    .casa.cerca { box-shadow: 0 0 16px 4px #ffe066; }
+    #jugador {
+      position: absolute; width: 40px; height: 40px; font-size: 2rem;
+      line-height: 40px; text-align: center; z-index: 3; left: 380px; top: 190px;
+      filter: drop-shadow(0 4px 3px rgba(0,0,0,.5));
+    }
+    #mensaje { min-height: 1.5em; margin: 10px 0 0; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .barra { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .boton.chico { width: auto; min-width: 150px; font-size: 1.02rem; margin: 8px 0; }
+    #tienda {
+      position: fixed; inset: 0; z-index: 10; display: flex;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(0,0,0,.65);
+    }
+    #tienda .panel { animation: none; max-height: 90vh; overflow-y: auto; }
+    .oculto { display: none !important; }
+    .mejora {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 8px 0; padding: 8px 12px; text-align: left;
+      background: rgba(255,255,255,.1); border-radius: 10px;
+    }
+    .mejora .boton { width: auto; flex-shrink: 0; margin: 0; padding: 8px 14px; font-size: .95rem; }
+    .mejora .boton:disabled { background: #607d8b; border-color: #455a64; box-shadow: 0 3px 0 #455a64; cursor: not-allowed; filter: none; }
+    .mejora small { display: block; color: #b3e5fc; }
+    .mejora p { margin: 0; }
+    .progreso { display: none; margin: 6px 12px 0; height: 8px; background: rgba(255,255,255,.25); border-radius: 5px; overflow: hidden; }
+    .progreso div { width: 0; height: 100%; background: #ffe066; }
+    .casa.reparando .progreso { display: block; }
+    .casa.danandose { animation: sacudir .5s; }
+    @keyframes sacudir { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    #controles-movil {
+      display: none; justify-content: space-between; align-items: center;
+      width: 100%; max-width: 500px; margin: 12px auto; padding: 8px; gap: 20px;
+    }
+    #controles-movil button {
+      width: 55px; height: 55px; border: 2px solid #1f633d; border-radius: 12px;
+      background: #2e8b57; color: white; font-size: 20px; font-weight: bold;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #controles-movil button:active { background: #1f633d; transform: scale(.95); }
+    .movimiento { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .fila-direcciones { display: flex; gap: 5px; }
+    .acciones button { width: 90px; height: 65px; font-size: 14px; }
+
+    /* Pantalla final */
+    .panel-final { max-width: 620px; }
+    .panel-final h2 { font-size: 1.9rem; }
+    .verde { color: #7dff5c; }
+    .azul { color: #4fc3f7; }
+    .contenido { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .datos p { margin: 8px 0; padding: 8px 14px; text-align: left; font-size: 1.15rem; background: rgba(255,255,255,.1); border-radius: 10px; }
+    .datos b { font-size: 1.3rem; }
+    .trofeo { font-size: 7rem; line-height: 1; filter: drop-shadow(0 0 18px #ffd54f); animation: brillar 2s ease-in-out infinite alternate; }
+    @keyframes brillar { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.1) rotate(4deg); filter: drop-shadow(0 0 30px #fff176); } }
+    .botones { display: flex; gap: 14px; flex-wrap: wrap; }
+    .botones .boton { flex: 1; min-width: 180px; }
+    #confeti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .papel { position: absolute; top: -20px; width: 10px; height: 16px; animation: confeti linear infinite; }
+    @keyframes confeti { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 768px) {
+      body { align-items: flex-start; padding: 14px 8px 90px; }
+      #controles-movil { display: flex; }
+      .hud { font-size: .9rem; padding: 8px; gap: 5px 9px; }
+      .panel { padding: 24px 18px; }
+      .mejora { align-items: flex-start; }
+      .mejora .boton { font-size: .85rem; padding: 8px; }
+    }
+    @media (max-width: 380px) {
+      #controles-movil { gap: 8px; }
+      #controles-movil button { width: 48px; height: 48px; }
+      .acciones button { width: 82px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gotas" aria-hidden="true">
+    <div class="gota"></div><div class="gota"></div><div class="gota"></div><div class="gota"></div>
+    <div class="gota"></div><div class="gota"></div><div class="gota"></div><div class="gota"></div>
+  </div>
+  <div class="ola ola1" aria-hidden="true"></div>
+  <div class="ola ola2" aria-hidden="true"></div>
+
+  <!-- MENÚ PRINCIPAL -->
+  <section id="menu" class="pantalla activa">
+    <div class="panel">
+      <h1>Culiacancitoblox</h1>
+      <p class="subtitulo">Cuida el agua de tu ciudad carnal</p>
+      <button class="boton" onclick="irAlJuego()">JUGAR</button>
+      <button class="boton" onclick="irAComoJugar()">¿Cómo jugar?</button>
+      <button class="boton" onclick="irACreditos()">CRÉDITOS</button>
+      <p class="personaje">Ivancito de Culiacán</p>
+    </div>
+  </section>
+
+  <!-- CÓMO JUGAR -->
+  <section id="comoJugar" class="pantalla">
+    <div class="panel">
+      <h2>¿Cómo jugar?</h2>
+      <p>1. Muévete con las flechas o W, A, S, D.</p>
+      <p>2. Usa la llave para reparar el equipo dañado de las casas.</p>
+      <p>3. Las casas reparadas generan dinero cada segundo.</p>
+      <p>4. Compra mejoras de aires, filtros y almacenes.</p>
+      <p>5. Gana con el nivel 5, $10,000 por segundo y 100 L ahorrados al día.</p>
+      <p>En teléfono, usa los controles que aparecen debajo del escenario.</p>
+      <button class="boton" onclick="irAlMenu()">Volver al menú</button>
+    </div>
+  </section>
+
+  <!-- CRÉDITOS -->
+  <section id="creditos" class="pantalla">
+    <div class="panel">
+      <h2>Créditos</h2>
+      <p>Videojuego: Culiacancitoblox</p>
+      <p>Creado por: Ivan Paul Lopez Montoya</p>
+      <p>Proyecto sobre el cuidado del agua</p>
+      <button class="boton" onclick="irAlMenu()">Volver al menú</button>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="pantallaJuego" class="pantalla">
+    <div id="juego">
+      <div class="hud">
+        <span>Dinero: $<b id="dinero">0</b></span>
+        <span>$<b id="ingreso">0</b>/seg</span>
+        <span>Agua ahorrada: <b id="agua">0</b> L/día</span>
+        <span>Nivel de mejoras: <b id="nivel">0</b>/5</span>
+      </div>
+
+      <div id="contenedor-escenario">
+        <div id="escenario">
+          <div id="calle">calle</div>
+          <div id="jugador" aria-label="Ivancito">🧑‍🔧</div>
+        </div>
+      </div>
+
+      <div id="controles-movil" aria-label="Controles táctiles">
+        <div class="movimiento">
+          <button type="button" data-tecla="ArrowUp" aria-label="Arriba">▲</button>
+          <div class="fila-direcciones">
+            <button type="button" data-tecla="ArrowLeft" aria-label="Izquierda">◀</button>
+            <button type="button" data-tecla="ArrowDown" aria-label="Abajo">▼</button>
+            <button type="button" data-tecla="ArrowRight" aria-label="Derecha">▶</button>
+          </div>
+        </div>
+        <div class="acciones">
+          <button type="button" data-tecla="e">REPARAR</button>
+        </div>
+      </div>
+
+      <p id="mensaje" role="status">Acércate a una casa y presiona E para repararla con la llave 🔧</p>
+      <div class="barra">
+        <button class="boton chico" onclick="abrirTienda()">Mejoras (M)</button>
+        <button class="boton chico" onclick="irAlMenu()">Menú</button>
+      </div>
+    </div>
+
+    <div id="tienda" class="oculto">
+      <div class="panel">
+        <h2>Tienda de mejoras</h2>
+        <p>Dinero: $<b id="dineroTienda">0</b></p>
+        <div id="listaMejoras"></div>
+        <button class="boton" onclick="cerrarTienda()">Cerrar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA DE VICTORIA -->
+  <section id="pantallaFinal" class="pantalla">
+    <div id="confeti" aria-hidden="true"></div>
+    <div class="panel panel-final">
+      <h2>¡CULIACÁN ESTÁ <span class="verde">ESTABLE</span>!</h2>
+      <div class="contenido">
+        <div class="datos">
+          <p>Mejoras al nivel <b id="nivelFinal">5</b></p>
+          <p>Ganancia: <b class="verde" id="ingresoFinal">10,000</b>/seg</p>
+          <p>Ahorro: <b class="azul" id="aguaFinal">100</b> L/día</p>
+        </div>
+        <div class="trofeo">🏆</div>
+      </div>
+      <div class="botones">
+        <button class="boton" onclick="jugarDeNuevo()">Jugar de nuevo</button>
+        <button class="boton" onclick="irAlMenu()">Menú</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    // Navegación entre pantallas: todo funciona dentro de este único archivo.
+    function mostrarPantalla(id) {
+      document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+      document.getElementById(id).classList.add("activa");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (id === "pantallaJuego") ajustarEscenario();
+    }
+    function irAlMenu() { cerrarTienda(); mostrarPantalla("menu"); }
+    function irAComoJugar() { mostrarPantalla("comoJugar"); }
+    function irACreditos() { mostrarPantalla("creditos"); }
+    function irAlJuego() { reiniciarJuego(); mostrarPantalla("pantallaJuego"); }
+    function jugarDeNuevo() { reiniciarJuego(); mostrarPantalla("pantallaJuego"); }
+
+    // Lógica original del juego.
+    const TOTAL_CASAS = 10;
+    const TIEMPO_REPARAR = 2;
+    const TIEMPO_DANO = 15;
+    const NIVEL_MAX = 5;
+    let dinero = 0;
+    let casas = Array(TOTAL_CASAS).fill(false);
+    let niveles = { aires: 0, filtros: 0, almacenes: 0 };
+    const MEJORAS = {
+      aires: { nombre: "Aires acondicionados", base: 1000 },
+      filtros: { nombre: "Filtros ahorradores", base: 650 },
+      almacenes: { nombre: "Almacenes de agua", base: 1500 }
+    };
+    const $ = id => document.getElementById(id);
+    const reparadas = () => casas.filter(Boolean).length;
+    const ingresoPorSegundo = () => reparadas() * 45 * (1 + niveles.aires) * (1 + niveles.filtros * .6);
+    const aguaAhorrada = () => reparadas() * 2 + niveles.aires * 6 + niveles.filtros * 6 + niveles.almacenes * 8;
+    const nivelGeneral = () => Math.min(niveles.aires, niveles.filtros, niveles.almacenes);
+    const costo = clave => Math.round(MEJORAS[clave].base * Math.pow(2.5, niveles[clave]));
+    const mensaje = texto => { $("mensaje").textContent = texto; };
+
+    const posCasas = [];
+    for (let i = 0; i < TOTAL_CASAS; i++) {
+      const x = 20 + (i % 5) * 150;
+      const y = i < 5 ? 15 : 300;
+      posCasas.push({ x, y, puertaX: x + 60, puertaY: i < 5 ? 120 : 300 });
+      const div = document.createElement("div");
+      div.className = "casa";
+      div.id = "casa" + i;
+      div.style.left = x + "px";
+      div.style.top = y + "px";
+      div.innerHTML = '<div class="info"></div><div class="progreso"><div></div></div>';
+      $("escenario").appendChild(div);
+    }
+
+    function dibujarCasas() {
+      casas.forEach((ok, i) => {
+        const div = $("casa" + i);
+        div.classList.toggle("reparada", ok);
+        div.querySelector(".info").innerHTML =
+          '<span class="icono">🏠</span>Casa ' + (i + 1) + '<br>' + (ok ? "✅ Reparada" : "⚠️ Dañada");
+      });
+    }
+
+    const jugador = { x: 380, y: 190, vel: 450 };
+    const teclas = Object.create(null);
+    let tiendaAbierta = false;
+    let reparando = null;
+    let ultimo = performance.now();
+    let intervalosIniciados = false;
+
+    document.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+      teclas[k] = true;
+      if (k === "m" && $("pantallaJuego").classList.contains("activa")) tiendaAbierta ? cerrarTienda() : abrirTienda();
+      if (k === "escape") cerrarTienda();
+      if ((k === "e" || k === " ") && !tiendaAbierta && $("pantallaJuego").classList.contains("activa")) repararCercana();
+    });
+    document.addEventListener("keyup", e => { teclas[e.key.toLowerCase()] = false; });
+    window.addEventListener("blur", () => { Object.keys(teclas).forEach(k => teclas[k] = false); });
+
+    function bucle(ahora) {
+      const dt = Math.min((ahora - ultimo) / 1000, .1);
+      ultimo = ahora;
+      if ($("pantallaJuego").classList.contains("activa") && !tiendaAbierta) {
+        let dx = 0, dy = 0;
+        if (teclas.arrowleft || teclas.a) dx--;
+        if (teclas.arrowright || teclas.d) dx++;
+        if (teclas.arrowup || teclas.w) dy--;
+        if (teclas.arrowdown || teclas.s) dy++;
+        // Normalizar evita que el movimiento diagonal sea más rápido.
+        if (dx && dy) { dx *= Math.SQRT1_2; dy *= Math.SQRT1_2; }
+        jugador.x = Math.max(0, Math.min(760, jugador.x + dx * jugador.vel * dt));
+        jugador.y = Math.max(150, Math.min(240, jugador.y + dy * jugador.vel * dt));
+        $("jugador").style.left = jugador.x + "px";
+        $("jugador").style.top = jugador.y + "px";
+        marcarCercana();
+        avanzarReparacion(dt);
+      }
+      requestAnimationFrame(bucle);
+    }
+
+    function casaCercana() {
+      let mejor = -1, mejorDist = 90;
+      posCasas.forEach((p, i) => {
+        const d = Math.hypot(jugador.x + 20 - p.puertaX, jugador.y + 20 - p.puertaY);
+        if (d < mejorDist) { mejorDist = d; mejor = i; }
+      });
+      return mejor;
+    }
+    function marcarCercana() {
+      const cerca = casaCercana();
+      casas.forEach((_, i) => $("casa" + i).classList.toggle("cerca", i === cerca));
+    }
+    function repararCercana() {
+      if (reparando) return;
+      const i = casaCercana();
+      if (i === -1) return mensaje("Acércate a una casa para repararla.");
+      if (casas[i]) return mensaje("La casa " + (i + 1) + " ya está reparada.");
+      reparando = { i, t: 0 };
+      $("casa" + i).classList.add("reparando");
+      mensaje("🔧 Reparando la casa " + (i + 1) + "... no te alejes.");
+    }
+    function avanzarReparacion(dt) {
+      if (!reparando) return;
+      if (casaCercana() !== reparando.i) return cancelarReparacion("Te alejaste, se canceló la reparación.");
+      reparando.t += dt;
+      const div = $("casa" + reparando.i);
+      div.querySelector(".progreso div").style.width = Math.min(100, reparando.t / TIEMPO_REPARAR * 100) + "%";
+      if (reparando.t >= TIEMPO_REPARAR) {
+        const i = reparando.i;
+        casas[i] = true;
+        limpiarBarra();
+        reparando = null;
+        mensaje("✅ ¡Reparaste la casa " + (i + 1) + "! Ya genera dinero.");
+        dibujarCasas();
+        actualizarMarcadores();
+      }
+    }
+    function limpiarBarra() {
+      if (!reparando) return;
+      const div = $("casa" + reparando.i);
+      div.classList.remove("reparando");
+      div.querySelector(".progreso div").style.width = "0";
+    }
+    function cancelarReparacion(texto) {
+      if (!reparando) return;
+      limpiarBarra();
+      reparando = null;
+      if (texto) mensaje(texto);
+    }
+
+    function construirTienda() {
+      const lista = $("listaMejoras");
+      for (const clave in MEJORAS) {
+        const fila = document.createElement("div");
+        fila.className = "mejora";
+        fila.innerHTML = '<p>' + MEJORAS[clave].nombre + '<small id="nivel-' + clave + '"></small></p><button class="boton" id="btn-' + clave + '"></button>';
+        lista.appendChild(fila);
+        $("btn-" + clave).addEventListener("click", () => comprar(clave));
+      }
+    }
+    function actualizarMarcadores() {
+      $("dinero").textContent = Math.floor(dinero).toLocaleString("es-MX");
+      $("ingreso").textContent = Math.floor(ingresoPorSegundo()).toLocaleString("es-MX");
+      $("agua").textContent = aguaAhorrada();
+      $("nivel").textContent = nivelGeneral();
+      $("dineroTienda").textContent = Math.floor(dinero).toLocaleString("es-MX");
+    }
+    function actualizarTienda() {
+      for (const clave in MEJORAS) {
+        const lleno = niveles[clave] >= NIVEL_MAX;
+        $("nivel-" + clave).textContent = "Nivel " + niveles[clave] + "/" + NIVEL_MAX;
+        const btn = $("btn-" + clave);
+        btn.textContent = lleno ? "MAX" : "Mejorar $" + costo(clave).toLocaleString("es-MX");
+        btn.disabled = lleno || dinero < costo(clave);
+      }
+      actualizarMarcadores();
+    }
+    function abrirTienda() {
+      cancelarReparacion("Reparación cancelada.");
+      tiendaAbierta = true;
+      $("tienda").classList.remove("oculto");
+      actualizarTienda();
+    }
+    function cerrarTienda() {
+      tiendaAbierta = false;
+      $("tienda").classList.add("oculto");
+    }
+    function comprar(clave) {
+      const precio = costo(clave);
+      if (niveles[clave] >= NIVEL_MAX || dinero < precio) return;
+      dinero -= precio;
+      niveles[clave]++;
+      actualizarTienda();
+      actualizarMarcadores();
+    }
+
+    function revisarVictoria() {
+      const gano = nivelGeneral() === NIVEL_MAX && ingresoPorSegundo() >= 10000 && aguaAhorrada() >= 100;
+      if (gano) {
+        $("nivelFinal").textContent = nivelGeneral();
+        $("ingresoFinal").textContent = Math.round(ingresoPorSegundo()).toLocaleString("es-MX");
+        $("aguaFinal").textContent = aguaAhorrada();
+        cerrarTienda();
+        crearConfeti();
+        mostrarPantalla("pantallaFinal");
+      }
+    }
+    function crearConfeti() {
+      const contenedor = $("confeti");
+      contenedor.innerHTML = "";
+      const colores = ["#ffd54f", "#7dff5c", "#4fc3f7", "#ff8a65", "#f48fb1"];
+      for (let i = 0; i < 30; i++) {
+        const papel = document.createElement("div");
+        papel.className = "papel";
+        papel.style.left = Math.random() * 100 + "%";
+        papel.style.background = colores[i % colores.length];
+        papel.style.animationDuration = 3 + Math.random() * 3 + "s";
+        papel.style.animationDelay = Math.random() * 3 + "s";
+        contenedor.appendChild(papel);
+      }
+    }
+
+    function reiniciarJuego() {
+      dinero = 0;
+      casas = Array(TOTAL_CASAS).fill(false);
+      niveles = { aires: 0, filtros: 0, almacenes: 0 };
+      jugador.x = 380; jugador.y = 190;
+      $("jugador").style.left = jugador.x + "px";
+      $("jugador").style.top = jugador.y + "px";
+      cancelarReparacion();
+      cerrarTienda();
+      dibujarCasas();
+      actualizarMarcadores();
+      mensaje("Acércate a una casa y presiona E para repararla con la llave 🔧");
+      if (!intervalosIniciados) {
+        intervalosIniciados = true;
+        setInterval(() => {
+          if (!$("pantallaJuego").classList.contains("activa")) return;
+          const candidatas = [];
+          casas.forEach((ok, i) => { if (ok) candidatas.push(i); });
+          if (!candidatas.length) return;
+          const i = candidatas[Math.floor(Math.random() * candidatas.length)];
+          casas[i] = false;
+          mensaje("⚠️ ¡Se dañó el equipo de la casa " + (i + 1) + "! Ve a repararlo.");
+          const div = $("casa" + i);
+          div.classList.add("danandose");
+          setTimeout(() => div.classList.remove("danandose"), 500);
+          dibujarCasas();
+          actualizarMarcadores();
+        }, TIEMPO_DANO * 1000);
+        setInterval(() => {
+          if (!$("pantallaJuego").classList.contains("activa")) return;
+          dinero += ingresoPorSegundo();
+          actualizarMarcadores();
+          if (tiendaAbierta) actualizarTienda();
+          revisarVictoria();
+        }, 1000);
+      }
+      ajustarEscenario();
+    }
+
+    // Escalado proporcional del escenario para que quepa en pantallas pequeñas.
+    function ajustarEscenario() {
+      const contenedor = $("contenedor-escenario");
+      const escenario = $("escenario");
+      if (!contenedor || !escenario) return;
+      const escala = Math.min(contenedor.clientWidth / 800, 1);
+      escenario.style.transform = "scale(" + escala + ")";
+      contenedor.style.width = (800 * escala) + "px";
+      contenedor.style.height = (420 * escala) + "px";
+    }
+    window.addEventListener("resize", ajustarEscenario);
+
+    // Controles táctiles: mantener pulsado mueve; soltar detiene.
+    document.querySelectorAll("#controles-movil button").forEach(boton => {
+      const tecla = boton.dataset.tecla;
+      const pulsar = evento => {
+        evento.preventDefault();
+        boton.setPointerCapture?.(evento.pointerId);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: tecla, bubbles: true }));
+      };
+      const soltar = evento => {
+        if (evento) evento.preventDefault();
+        document.dispatchEvent(new KeyboardEvent("keyup", { key: tecla, bubbles: true }));
+      };
+      boton.addEventListener("pointerdown", pulsar);
+      boton.addEventListener("pointerup", soltar);
+      boton.addEventListener("pointercancel", soltar);
+      boton.addEventListener("lostpointercapture", soltar);
+      boton.addEventListener("contextmenu", e => e.preventDefault());
+    });
+
+    construirTienda();
+    dibujarCasas();
+    actualizarMarcadores();
+    requestAnimationFrame(bucle);
+  </script>
+</body>
+</html>
